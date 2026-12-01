@@ -5,11 +5,14 @@
 page2021prisma:
   doi: 10.1136/bmj.n71
   title: "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews"
+  published: {kind: journal, venue: "BMJ", volume: 372, article: "n71", year: 2021, doi: 10.1136/bmj.n71}
+  source: "Crossref omits the volume; the article is cited by BMJ as BMJ 2021;372:n71"
 rethlefsen2021prismas:
   doi: 10.1186/s13643-020-01542-z
   title: "PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches in Systematic Reviews"
 kitchenham2007:
   ieee: "B. Kitchenham and S. Charters, “Guidelines for performing systematic literature reviews in software engineering,” Keele University and Durham University, Tech. Rep. EBSE-2007-01, 2007."
+  springer: "Kitchenham B, Charters S (2007) Guidelines for performing systematic literature reviews in software engineering. Technical Report EBSE-2007-01, Keele University and Durham University."
 petersen2015:
   doi: 10.1016/j.infsof.2015.03.007
   title: "Guidelines for conducting systematic mapping studies in software engineering: An update"
@@ -41,6 +44,7 @@ alstott2014powerlaw:
   title: "powerlaw: A Python Package for Analysis of Heavy-Tailed Distributions"
 demsar2006:
   ieee: "J. Demšar, “Statistical comparisons of classifiers over multiple data sets,” *Journal of Machine Learning Research*, vol. 7, pp. 1–30, 2006."
+  springer: "Demšar J (2006) Statistical comparisons of classifiers over multiple data sets. Journal of Machine Learning Research 7:1–30."
 wilson1927:
   doi: 10.1080/01621459.1927.10502953
   title: "Probable Inference, the Law of Succession, and Statistical Inference"
@@ -58,8 +62,10 @@ kassam2005etdrk4:
   title: "Fourth-Order Time-Stepping for Stiff PDEs"
 bradford1934:
   ieee: "S. C. Bradford, “Sources of information on specific subjects,” *Engineering*, vol. 137, pp. 85–86, 1934."
+  springer: "Bradford SC (1934) Sources of information on specific subjects. Engineering 137:85–86."
 lotka1926:
   ieee: "A. J. Lotka, “The frequency distribution of scientific productivity,” *Journal of the Washington Academy of Sciences*, vol. 16, no. 12, pp. 317–323, 1926."
+  springer: "Lotka AJ (1926) The frequency distribution of scientific productivity. Journal of the Washington Academy of Sciences 16(12):317–323."
 farea2024:
   openalex: W4401992148
   title: "Understanding Physics-Informed Neural Networks: Techniques, Applications, Trends, and Challenges"
@@ -135,3 +141,6 @@ lu2022fair:
   published: {doi: 10.1016/j.cma.2022.114778}
   source: "Crossref record of the journal version (title checked)"
 
+kharazmi2021hpvpinn:
+  authors: ["Ehsan Kharazmi", "Zhongqiang Zhang", "George E. Karniadakis"]
+  source: "OpenAlex splits the forename 'George Em' into two initials; byline of CMAME 374:113547 gives G. E. Karniadakis as in his other papers"

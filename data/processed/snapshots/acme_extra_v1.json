@@ -1,0 +1,259 @@
+{
+  "n_coded": 250,
+  "profile": {
+    "contribution_type": {
+      "method": 211,
+      "empirical_comparison": 24,
+      "theory": 16,
+      "survey": 12,
+      "benchmark": 4,
+      "software": 3
+    },
+    "pde_class": {
+      "mixed_or_systems": 78,
+      "parabolic": 74,
+      "elliptic": 60,
+      "hyperbolic": 42,
+      "other": 40,
+      "ode": 27,
+      "integro_fractional": 10,
+      "stochastic": 6
+    },
+    "problem_type": {
+      "forward": 135,
+      "parametric_surrogate": 68,
+      "inverse_parameter": 38,
+      "inverse_field": 21,
+      "control_design": 11,
+      "uncertainty_quantification": 6,
+      "equation_discovery": 6
+    },
+    "application_domain": {
+      "generic_benchmark": 122,
+      "fluid_dynamics": 28,
+      "geoscience_climate": 23,
+      "other": 18,
+      "solid_mechanics": 16,
+      "finance": 7,
+      "chemistry_materials": 7,
+      "electromagnetics_optics": 6,
+      "energy_power_systems": 6,
+      "heat_transfer": 6,
+      "biomedical": 5,
+      "robotics_control": 3,
+      "quantum": 2,
+      "cyber_physical_digital_twin": 1
+    },
+    "error_metric": {
+      "rel_l2": 125,
+      "none": 77,
+      "abs_l2_or_mse": 48
+    }
+  },
+  "quality_by_period": {
+    "Q1": {
+      "early": {
+        "yes": 5,
+        "n": 28,
+        "share": 0.17857142857142858,
+        "ci95": [
+          0.079,
+          0.356
+        ]
+      },
+      "late": {
+        "yes": 13,
+        "n": 77,
+        "share": 0.16883116883116883,
+        "ci95": [
+          0.101,
+          0.268
+        ]
+      },
+      "fisher_p": 1.0
+    },
+    "Q2": {
+      "early": {
+        "yes": 1,
+        "n": 28,
+        "share": 0.03571428571428571,
+        "ci95": [
+          0.006,
+          0.177
+        ]
+      },
+      "late": {
+        "yes": 15,
+        "n": 77,
+        "share": 0.19480519480519481,
+        "ci95": [
+          0.122,
+          0.297
+        ]
+      },
+      "fisher_p": 0.06325398163503013
+    },
+    "Q3": {
+      "early": {
+        "yes": 7,
+        "n": 28,
+        "share": 0.25,
+        "ci95": [
+          0.127,
+          0.434
+        ]
+      },
+      "late": {
+        "yes": 9,
+        "n": 77,
+        "share": 0.11688311688311688,
+        "ci95": [
+          0.063,
+          0.207
+        ]
+      },
+      "fisher_p": 0.12426233297499642
+    },
+    "Q4": {
+      "early": {
+        "yes": 9,
+        "n": 28,
+        "share": 0.32142857142857145,
+        "ci95": [
+          0.179,
+          0.507
+        ]
+      },
+      "late": {
+        "yes": 14,
+        "n": 77,
+        "share": 0.18181818181818182,
+        "ci95": [
+          0.112,
+          0.282
+        ]
+      },
+      "fisher_p": 0.1806625033253761
+    },
+    "years": {
+      "early": "2017\u20132022",
+      "late": "2023\u20132025"
+    }
+  },
+  "fronts_top": [
+    {
+      "size": 2064,
+      "median_year": 2024.0,
+      "keywords": "flow, loss, physical, boundary, field, conditions"
+    },
+    {
+      "size": 1072,
+      "median_year": 2024.0,
+      "keywords": "operator, operators, deeponet, time, fourier, fno"
+    },
+    {
+      "size": 811,
+      "median_year": 2023.0,
+      "keywords": "partial, error, numerical, function, approximation, loss"
+    },
+    {
+      "size": 759,
+      "median_year": 2023.0,
+      "keywords": "systems, reduced, order, nonlinear, dynamics, time"
+    },
+    {
+      "size": 751,
+      "median_year": 2024.0,
+      "keywords": "structural, stress, material, element, finite, finite element"
+    },
+    {
+      "size": 543,
+      "median_year": 2024.0,
+      "keywords": "heat, nanofluid, flow, thermal, fluid, parameter"
+    },
+    {
+      "size": 542,
+      "median_year": 2023.0,
+      "keywords": "stochastic, high dimensional, approximation, dimensional, high, numerical"
+    },
+    {
+      "size": 483,
+      "median_year": 2023.0,
+      "keywords": "bayesian, inverse, partial, uncertainty, parameters, numerical"
+    },
+    {
+      "size": 473,
+      "median_year": 2024.0,
+      "keywords": "image, resolution, reconstruction, diffusion, generative, super"
+    },
+    {
+      "size": 462,
+      "median_year": 2023.0,
+      "keywords": "flow, graph, turbulence, fluid, simulations, simulation"
+    }
+  ],
+  "residuals": {
+    "m1_stuck": 14,
+    "m1_runs": 20,
+    "final_res": {
+      "M0": {
+        "P1": 0.000167,
+        "P2": 0.012023,
+        "P3": 0.000214,
+        "P4": 0.07775
+      },
+      "M1": {
+        "P1": 0.000449,
+        "P2": 0.954989,
+        "P3": 0.34721,
+        "P4": 6998.855957
+      },
+      "M2": {
+        "P1": 0.000464,
+        "P2": 0.004984,
+        "P3": 0.000674,
+        "P4": 0.208737
+      },
+      "M3": {
+        "P1": 8.5e-05,
+        "P2": 0.004879,
+        "P3": 0.000263,
+        "P4": 0.048352
+      },
+      "M4": {
+        "P1": 6.1e-05,
+        "P2": 0.014869,
+        "P3": 0.000343,
+        "P4": NaN
+      },
+      "M5": {
+        "P1": 0.694383,
+        "P2": 0.00011,
+        "P3": 0.000231,
+        "P4": 0.141566
+      }
+    }
+  },
+  "residual_vs_error": {
+    "P1": {
+      "rho": 0.41935483870967744,
+      "p": 0.021066372384353233,
+      "n": 30
+    },
+    "P2": {
+      "rho": 0.5986651835372636,
+      "p": 0.0004742136308626559,
+      "n": 30
+    },
+    "P3": {
+      "rho": 0.5626251390433815,
+      "p": 0.0012105458453759259,
+      "n": 30
+    },
+    "P4": {
+      "rho": 0.44461538461538463,
+      "p": 0.025956806489614386,
+      "n": 25
+    }
+  }
+}

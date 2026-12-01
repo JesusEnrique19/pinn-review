@@ -16,7 +16,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "release" / "pinn-review-public"
-EXCLUDE = ("paper/manuscript.md", "paper/G5_checklist.md", "paper/discusion_conclusiones_es.md", "STATUS.md")
+EXCLUDE = ("paper/manuscript.md", "paper/G5_checklist.md", "paper/discusion_conclusiones_es.md", "paper/authors.md", "paper/auditoria_envio.md", "paper/manuscript_acme.md",
+           "paper/acme_cover_letter.md", "paper/formulario_acme.md", "paper/formulario_ijacsa.md", "STATUS.md")
 ABSTRACT_COLS = ("abstract", "abstract_s2")
 
 

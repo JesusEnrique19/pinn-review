@@ -23,6 +23,7 @@ import gzip
 import json
 import re
 import subprocess
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -375,7 +376,12 @@ class Writer:
         self._set_text(self.title_p, front["title"])
         self.subtitle_p.getparent().remove(self.subtitle_p)
         self._set_text(self.author_p, front["authors"])
-        for el, aff in zip(self.aff_ps, front["affiliations"] + [None] * 2):
+        affs = front["affiliations"]
+        while len(self.aff_ps) < len(affs):  # the template has two affiliation lines; clone the last one
+            el = copy.deepcopy(self.aff_ps[-1])
+            self.aff_ps[-1].addnext(el)
+            self.aff_ps.append(el)
+        for el, aff in zip(self.aff_ps, affs + [None] * len(self.aff_ps)):
             if aff is None:
                 el.getparent().remove(el)
             else:
@@ -390,7 +396,10 @@ class Writer:
             self.inline(p, text.strip())
         sponsor, corresponding = (self.frames + [None, None])[:2]
         if sponsor is not None:
-            self._set_text(sponsor, front.get("funding", "[[TODO funding statement]]"))
+            if "funding" in front and front["funding"] is None:  # no sponsors: the template asks to delete the box
+                sponsor.getparent().remove(sponsor)
+            else:
+                self._set_text(sponsor, front.get("funding", "[[TODO funding statement]]"))
         if corresponding is not None:
             self._set_text(corresponding, front.get("corresponding", "[[TODO * Corresponding author (email)]]"))
 
@@ -666,7 +675,32 @@ def resolve_refs(blocks):
     return out
 
 
-def build(pdf=False):
+BLIND_FRONT = {"authors": "Anonymous Authors", "affiliations": ["Affiliations withheld for double-blind review"],
+               "corresponding": "∗Corresponding author: withheld for double-blind review"}
+REPO_LINK = re.compile(r"https://github\.com/\S+ and archived on Zenodo \([^)]*\)")
+
+
+def _clean_metadata(path, front, blind):
+    """Replace the journal template's leftover document properties (title 'Paper Title', author 'IEEE')."""
+    d = Document(str(path))
+    cp = d.core_properties
+    cp.title, cp.subject, cp.comments, cp.keywords = front["title"], "", "", front["keywords"]
+    names = re.sub(r"\^[^^]*\^", "", front["authors"])  # drop affiliation superscripts
+    cp.author = cp.last_modified_by = "Anonymous" if blind else names
+    d.save(str(path))
+    tmp = path.with_suffix(".tmp")
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "docProps/app.xml":
+                data = re.sub(rb"<Company>.*?</Company>", b"<Company></Company>", data)
+                data = re.sub(rb"<Manager>.*?</Manager>", b"<Manager></Manager>", data)
+            zout.writestr(item, data)
+    tmp.replace(path)
+
+
+def build(pdf=False, blind=False):
+    """blind=True writes manuscript_blind.* for double-blind review: no names, affiliations, e-mail or repository link."""
     src = (PAPER / "manuscript.md").read_text(encoding="utf-8")
     # '{#label}' marks figures and sections, so Jinja comments use '{##' instead of '{#'
     env = Environment(undefined=StrictUndefined, keep_trailing_newline=True,
@@ -674,6 +708,11 @@ def build(pdf=False):
     text = env.from_string(src).render(**values())
     _, front_raw, body = text.split("---\n", 2)
     front = yaml.safe_load(front_raw)
+    if blind:
+        front.update(BLIND_FRONT)
+        body, n_links = REPO_LINK.subn("[repository URL and DOI withheld for double-blind review]", body)
+        if n_links != 1:
+            raise RuntimeError(f"blind build: expected one repository link, found {n_links}")
     bib = Bibliography()
     w = Writer(front, bib)
     for b in resolve_refs(parse(body)):
@@ -691,8 +730,9 @@ def build(pdf=False):
         elif kind == "refs":
             w.references()
     BUILD.mkdir(parents=True, exist_ok=True)
-    out = BUILD / "manuscript.docx"
+    out = BUILD / ("manuscript_blind.docx" if blind else "manuscript.docx")
     w.doc.save(str(out))
+    _clean_metadata(out, front, blind)
     manual = [k for k, _, m in bib.rendered() if m]
     print(f"{out.relative_to(ROOT)}: {len(bib.order)} references ({len(manual)} typed by hand: {', '.join(manual)})")
     if pdf:
@@ -716,7 +756,8 @@ def export_pdf(docx_path):
         raise RuntimeError(f"Word did not write {pdf}")
     import pymupdf as fitz
 
-    pages = BUILD / "pages"
+    stem = docx_path.stem  # manuscript -> pages, manuscript_blind -> pages_blind, manuscript_acme -> pages_acme
+    pages = BUILD / ("pages" if stem == "manuscript" else "pages_" + stem.removeprefix("manuscript_"))
     pages.mkdir(exist_ok=True)
     for old in pages.glob("*.png"):
         old.unlink()
@@ -730,11 +771,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pdf", action="store_true")
     parser.add_argument("--values", action="store_true", help="print the computed values and exit")
+    parser.add_argument("--blind", action="store_true", help="also build the anonymised copy for double-blind review")
     args = parser.parse_args()
     if args.values:
         print(json.dumps(values(), indent=1, default=str))
         return
     build(pdf=args.pdf)
+    if args.blind:
+        build(pdf=args.pdf, blind=True)
 
 
 if __name__ == "__main__":

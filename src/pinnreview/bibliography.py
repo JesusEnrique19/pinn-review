@@ -1,9 +1,11 @@
-"""IEEE-style reference list built from OpenAlex metadata (protocol Section 10: no hand-typed references).
+"""Reference list built from OpenAlex metadata (protocol Section 10: no hand-typed references), in IEEE style
+or in Springer's numbered basic style (``style="springer"``, used for Archives of Computational Methods in Eng.).
 
 Cite keys resolve in this order:
 1. seed-set keys -> the OpenAlex work matched in Phase 0 (data/processed/seed_set_resolved.csv);
 2. paper/references.yaml -> ``openalex`` id, ``doi`` or ``arxiv`` id, checked against ``title`` (fuzzy >= 90);
-   entries without any identifier (old books, reports) give the full ``ieee`` string and are flagged ``manual``.
+   entries without any identifier (old books, reports) give the full ``ieee`` (and ``springer``) string and are
+   flagged ``manual``.
 Every resolved title is compared with the expected one, so a wrong identifier fails the build.
 Venue, volume, issue, pages and year come from the publisher's Crossref record when the work has a (non-arXiv)
 DOI: OpenAlex gives the online-first year and drops article numbers. Responses are cached in data/cache/crossref.
@@ -43,21 +45,36 @@ def initials(given):
     return " ".join(parts)
 
 
-def ieee_name(display_name):
-    """'Maziar Raissi' -> 'M. Raissi'; 'Tim De Ryck' -> 'T. De Ryck'; 'G.E. Karniadakis' -> 'G. E. Karniadakis'."""
-    tokens = display_name.replace(".", ". ").split()
-    if "," in display_name:  # 'Surname, Given'
+def _split_name(display_name):
+    """(initials with dots, surname): 'Tim De Ryck' -> ('T.', 'De Ryck'); 'Surname, Given' is also accepted."""
+    if "," in display_name:
         surname, given = (x.strip() for x in display_name.split(",", 1))
-        return f"{initials(given.replace('.', '. '))} {surname}".strip()
+        return initials(given.replace(".", ". ")), surname
+    tokens = display_name.replace(".", ". ").split()
     if len(tokens) == 1:
-        return tokens[0]
+        return "", tokens[0]
     i = len(tokens) - 1
     while i > 1 and tokens[i - 1].lower() in PARTICLES:
         i -= 1
-    return f"{initials(' '.join(tokens[:i]))} {' '.join(tokens[i:])}".strip()
+    return initials(" ".join(tokens[:i])), " ".join(tokens[i:])
 
 
-def author_list(names):
+def ieee_name(display_name):
+    """'Maziar Raissi' -> 'M. Raissi'; 'Tim De Ryck' -> 'T. De Ryck'; 'G.E. Karniadakis' -> 'G. E. Karniadakis'."""
+    given, surname = _split_name(display_name)
+    return f"{given} {surname}".strip()
+
+
+def springer_name(display_name):
+    """'George E. Karniadakis' -> 'Karniadakis GE'; 'Carola-Bibiane Schönlieb' -> 'Schönlieb C-B'."""
+    given, surname = _split_name(display_name)
+    return f"{surname} {given.replace('.', '').replace(' ', '')}".strip()
+
+
+def author_list(names, style="ieee"):
+    if style == "springer":  # all names up to six, otherwise the first three and 'et al'
+        names = [springer_name(n) for n in names]
+        return ", ".join(names) if len(names) <= 6 else ", ".join(names[:3]) + " et al"
     names = [ieee_name(n) for n in names]
     if len(names) > 6:
         return f"{names[0]} et al."
@@ -131,8 +148,31 @@ def _locator(pub):
     return [f"Art. no. {pub['article']}"] if pub.get("article") else []
 
 
-def format_published(authors, title, pub):
+def _springer_locator(pub):
+    if pub.get("first_page"):
+        lp = pub.get("last_page")
+        return f"{pub['first_page']}–{lp}" if lp and lp != pub["first_page"] else str(pub["first_page"])
+    return str(pub.get("article") or "")
+
+
+def format_springer(authors, title, pub):
+    """Springer basic style: 'Raissi M, ... (2019) Title. J Venue 378:686–707. https://doi.org/...'."""
+    if pub["kind"] == "conference":
+        venue = f"In: {pub['venue']}" + (f", vol {pub['volume']}" if pub.get("volume") else "")
+        loc = _springer_locator(pub)
+        tail = venue + (f", pp {loc}" if pub.get("first_page") else (f", {loc}" if loc else ""))
+    else:
+        tail = f"{pub['venue']}" + (f" {pub['volume']}" if pub.get("volume") else "")
+        loc = _springer_locator(pub)
+        tail += f":{loc}" if loc and pub.get("volume") else (f" {loc}" if loc else "")
+    ref = f"{authors} ({pub['year']}) {title}. {tail}"
+    return ref + (f". https://doi.org/{pub['doi']}" if pub.get("doi") else ".")
+
+
+def format_published(authors, title, pub, style="ieee"):
     """Reference from a verified ``published`` override: kind 'conference' or 'journal'."""
+    if style == "springer":
+        return format_springer(authors, title, pub)
     if pub["kind"] == "conference":
         parts = [f"in *{pub['venue']}*"] + ([f"vol. {pub['volume']}"] if pub.get("volume") else [])
         parts += [str(pub["year"])] + _locator(pub)
@@ -144,11 +184,11 @@ def format_published(authors, title, pub):
     return ref + (f", doi: {pub['doi']}." if pub.get("doi") else ".")
 
 
-def format_work(work, published=None, authors=None):
-    """One IEEE reference string (without the [n] label) from an OpenAlex work, with optional verified overrides."""
+def format_work(work, published=None, authors=None, style="ieee"):
+    """One reference string (without the [n] label) from an OpenAlex work, with optional verified overrides."""
     # Names as printed on the paper; OpenAlex's disambiguated display names are sometimes garbled
     names = authors or [a.get("raw_author_name") or a["author"]["display_name"] for a in work.get("authorships") or []]
-    authors = author_list(names)
+    authors = author_list(names, style)
     title = (work.get("title") or work.get("display_name") or "").rstrip(".")
     title = _strip_tex(title)
     if published and "kind" not in published:  # published version identified by its DOI only
@@ -157,10 +197,10 @@ def format_work(work, published=None, authors=None):
             raise ReferenceError(f"published DOI {published['doi']} does not match '{title[:60]}'")
         published = published_from_crossref(msg)
     if published:  # the published title may differ slightly from the preprint's
-        return format_published(authors, published.get("title", title), published)
+        return format_published(authors, published.get("title", title), published, style)
     doi = (work.get("doi") or "").replace("https://doi.org/", "")
     if doi and not doi.lower().startswith("10.48550") and (msg := crossref(doi)):
-        return format_published(authors, title, published_from_crossref(msg))
+        return format_published(authors, title, published_from_crossref(msg), style)
     year = work.get("publication_year")
     source = ((work.get("primary_location") or {}).get("source") or {})
     venue = source.get("display_name") or ""
@@ -169,8 +209,15 @@ def format_work(work, published=None, authors=None):
     doi = (work.get("doi") or "").replace("https://doi.org/", "")
     arxiv = _arxiv_id(work)
     if not venue or "arxiv" in venue.lower() or work.get("type") in MONTHLESS_TYPES:
+        if style == "springer":
+            return f"{authors} ({year}) {title}. " + (f"arXiv preprint arXiv:{arxiv}" if arxiv else "Preprint") + "."
         tail = f"arXiv preprint arXiv:{arxiv}, {year}" if arxiv else f"preprint, {year}"
         return f"{authors}, “{title},” {tail}."
+    if style == "springer":
+        pub = {"kind": "journal", "venue": venue, "volume": biblio.get("volume"), "year": year,
+               "first_page": biblio.get("first_page"), "last_page": biblio.get("last_page"),
+               "doi": doi if doi and not doi.lower().startswith("10.48550") else None}
+        return format_springer(authors, title, pub)
     parts = [f"*{venue}*"]
     if biblio.get("volume"):
         parts.append(f"vol. {biblio['volume']}")
@@ -203,7 +250,8 @@ def _work(entry):
 
 
 class Bibliography:
-    def __init__(self):
+    def __init__(self, style="ieee"):
+        self.style = style
         seeds = pd.read_csv(PROCESSED / "seed_set_resolved.csv")
         meta = pd.read_csv(ROOT / "protocol" / "seed_set.csv").set_index("key")
         self.entries = {r.key: {"openalex": r.openalex_id,
@@ -231,10 +279,14 @@ class Bibliography:
     def render(self, key):
         entry = self.entries[key]
         if "ieee" in entry:
+            if self.style == "springer":
+                if "springer" not in entry:
+                    raise ReferenceError(f"{key}: hand-typed reference has no 'springer' string")
+                return entry["springer"], True
             return entry["ieee"], True
         work = _work(entry)
         _check(key, work, entry.get("title"))
-        return format_work(work, entry.get("published"), entry.get("authors")), False
+        return format_work(work, entry.get("published"), entry.get("authors"), self.style), False
 
     def rendered(self):
         """[(key, text, manual)] in citation order."""

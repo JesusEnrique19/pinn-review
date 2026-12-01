@@ -1,4 +1,5 @@
 from pinnreview.bibliography import author_list, format_published, ieee_name, published_from_crossref
+from pinnreview import manuscript
 from pinnreview.manuscript import Writer, parse, resolve_refs, sci
 
 
@@ -65,3 +66,29 @@ def test_sci_uses_markup_exponents_and_decimals_in_the_middle_range():
     assert sci(145283.9) == "1.5 × 10^5^"
     assert sci(0.989) == "0.99"
     assert sci(1.00002) == "1.00"
+
+
+def test_blind_build_removes_repository_link():
+    text = ("are available at https://github.com/someone/pinn-review and archived on Zenodo "
+            "(version 1.3.0, https://doi.org/10.5281/zenodo.1). Every number")
+    out, n = manuscript.REPO_LINK.subn("[withheld]", text)
+    assert n == 1 and "github" not in out and "zenodo" not in out.lower()
+
+
+def test_springer_style_names_and_journal_reference():
+    from pinnreview.bibliography import format_springer, springer_name
+    assert springer_name("George E. Karniadakis") == "Karniadakis GE"
+    assert springer_name("Tim De Ryck") == "De Ryck T"
+    assert springer_name("Carola-Bibiane Schönlieb") == "Schönlieb C-B"
+    pub = {"kind": "journal", "venue": "J Comput Phys", "volume": 378, "first_page": 686, "last_page": 707,
+           "year": 2019, "doi": "10.1/x"}
+    assert format_springer("Raissi M", "T", pub) == "Raissi M (2019) T. J Comput Phys 378:686–707. https://doi.org/10.1/x"
+
+
+def test_acme_numbering_is_decimal_and_arabic():
+    from pinnreview.acme import resolve_refs_arabic
+    blocks = [("h", 1, "A", "sec:a"), ("h", 2, "B", None), ("h", 2, "C", "sec:c"), ("h", 1, "D", None),
+              ("fig", "f", "cap", "fig:x", False), ("tbl", "cap", [["a"]], "tbl:y", False), ("p", "see @sec:c, @fig:x, @tbl:y")]
+    out, numbers = resolve_refs_arabic(blocks)
+    assert numbers == ["1", "1.1", "1.2", "2"]
+    assert out[-1][1] == "see Sect. 1.2, Fig. 1, Table 1"
